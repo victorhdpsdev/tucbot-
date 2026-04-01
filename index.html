@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TucBot — Atendimento Inteligente com IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #07080f;
+  --surface: #0f1120;
+  --surface2: #161829;
+  --border: rgba(255,255,255,0.07);
+  --white: #f0f2ff;
+  --muted: #7b7f9e;
+  --accent: #6c63ff;
+  --accent2: #4af0c4;
+  --gradient: linear-gradient(135deg, #6c63ff, #4af0c4);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.25rem 5%;
+  border-bottom: 1px solid var(--border);
+  background: rgba(7,8,15,0.85);
+  backdrop-filter: blur(16px);
+}
+.logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; }
+.logo span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+nav ul { list-style: none; display: flex; gap: 2rem; }
+nav ul a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+nav ul a:hover { color: var(--white); }
+.nav-cta {
+  background: var(--gradient); color: #fff !important;
+  padding: 0.5rem 1.25rem; border-radius: 100px; font-weight: 500;
+}
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 7rem 5% 5rem;
+  position: relative; overflow: hidden;
+}
+.hero-glow {
+  position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,99,255,0.15) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -60%);
+  pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute; width: 400px; height: 400px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(74,240,196,0.08) 0%, transparent 70%);
+  top: 60%; left: 60%;
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(108,99,255,0.12); border: 1px solid rgba(108,99,255,0.3);
+  color: #a89eff; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.4rem 1rem; border-radius: 100px; margin-bottom: 1.5rem;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--accent2); border-radius: 50%; }
+.hero h1 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2.8rem, 7vw, 5.5rem); line-height: 1.05;
+  letter-spacing: -0.04em; max-width: 800px;
+  animation: fadeUp 0.7s 0.1s ease both; opacity: 0;
+}
+.hero h1 .grad { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p {
+  margin-top: 1.5rem; font-size: 1.1rem; color: var(--muted);
+  max-width: 520px; line-height: 1.7;
+  animation: fadeUp 0.7s 0.2s ease both; opacity: 0;
+}
+.hero-btns {
+  margin-top: 2.5rem; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  animation: fadeUp 0.7s 0.3s ease both; opacity: 0;
+}
+.btn-grad {
+  background: var(--gradient); color: #fff;
+  padding: 0.9rem 2rem; border-radius: 100px;
+  font-weight: 500; font-size: 1rem; text-decoration: none;
+  transition: opacity 0.2s, transform 0.2s; border: none; cursor: pointer;
+}
+.btn-grad:hover { opacity: 0.88; transform: scale(1.03); }
+.btn-outline {
+  background: transparent; color: var(--white);
+  padding: 0.9rem 2rem; border-radius: 100px;
+  font-weight: 500; font-size: 1rem; text-decoration: none;
+  border: 1px solid var(--border); transition: border-color 0.2s, background 0.2s;
+}
+.btn-outline:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+
+/* STATS */
+.stats {
+  display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+  margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border);
+  animation: fadeUp 0.7s 0.4s ease both; opacity: 0;
+  position: relative; z-index: 1;
+}
+.stat { text-align: center; }
+.stat .num {
+  font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+  background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat p { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+/* MARQUEE */
+.marquee-wrap {
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 0.9rem 0; overflow: hidden; background: var(--surface);
+}
+.marquee { display: flex; gap: 2.5rem; width: max-content; animation: scroll 22s linear infinite; }
+.marquee span { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; color: var(--muted); }
+.marquee span.a { color: var(--accent2); }
+@keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* SECTION BASE */
+section { padding: 6rem 5%; }
+.section-tag {
+  display: inline-block; font-size: 0.72rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent2);
+  background: rgba(74,240,196,0.08); border: 1px solid rgba(74,240,196,0.2);
+  padding: 0.3rem 0.8rem; border-radius: 100px; margin-bottom: 1.25rem;
+}
+.section-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.03em; line-height: 1.1;
+}
+.section-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; margin-top: 0.75rem; max-width: 480px; }
+
+/* PROBLEMA */
+.problem { background: var(--surface); }
+.problem-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem;
+}
+.problem-list { display: flex; flex-direction: column; gap: 1rem; }
+.problem-item {
+  display: flex; align-items: flex-start; gap: 1rem;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.1rem 1.25rem;
+}
+.problem-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: rgba(255,71,87,0.12); display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.problem-item h4 { font-weight: 500; font-size: 0.9rem; margin-bottom: 0.2rem; }
+.problem-item p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+.solution-box {
+  background: var(--surface2); border: 1px solid rgba(108,99,255,0.25);
+  border-radius: 20px; padding: 2.5rem; position: relative; overflow: hidden;
+}
+.solution-box::before {
+  content: ''; position: absolute; top: -60px; right: -60px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,99,255,0.15), transparent 70%);
+}
+.solution-box h3 {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem;
+  margin-bottom: 1.25rem; position: relative;
+}
+.solution-list { display: flex; flex-direction: column; gap: 0.8rem; position: relative; }
+.sol-item { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+.sol-item::before {
+  content: '✓'; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--gradient); display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; flex-shrink: 0;
+  display: inline-flex;
+}
+
+/* COMO FUNCIONA */
+.how { text-align: center; }
+.how .section-sub { margin: 0 auto; }
+.steps {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3.5rem;
+  position: relative;
+}
+.steps::before {
+  content: ''; position: absolute; top: 28px; left: 12.5%; right: 12.5%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+}
+.step { text-align: center; }
+.step-num {
+  width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 1.25rem;
+  background: var(--gradient); display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
+  position: relative; z-index: 1;
+}
+.step h4 { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.step p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+/* FEATURES */
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem;
+}
+.feature-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.feature-card:hover { border-color: rgba(108,99,255,0.3); transform: translateY(-4px); }
+.feature-icon {
+  width: 44px; height: 44px; border-radius: 10px; margin-bottom: 1rem;
+  background: rgba(108,99,255,0.12); display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+}
+.feature-card h4 { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.feature-card p { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+/* LEADS */
+.leads { background: var(--surface); }
+.leads-inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+}
+.leads-visual {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+}
+.lead-card {
+  display: flex; align-items: center; gap: 1rem;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1rem;
+}
+.lead-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.lead-dot.hot { background: #ff6b6b; box-shadow: 0 0 8px rgba(255,107,107,0.5); }
+.lead-dot.warm { background: #ffa94d; box-shadow: 0 0 8px rgba(255,169,77,0.5); }
+.lead-dot.cold { background: #74c0fc; box-shadow: 0 0 8px rgba(116,192,252,0.5); }
+.lead-info { flex: 1; }
+.lead-info strong { font-size: 0.88rem; display: block; }
+.lead-info span { font-size: 0.75rem; color: var(--muted); }
+.lead-tag {
+  font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 100px; font-weight: 600;
+}
+.lead-tag.hot { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+.lead-tag.warm { background: rgba(255,169,77,0.15); color: #ffa94d; }
+.lead-tag.cold { background: rgba(116,192,252,0.15); color: #74c0fc; }
+
+/* PRICING */
+.pricing { text-align: center; }
+.pricing .section-sub { margin: 0 auto; }
+.plans {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3.5rem;
+  align-items: start;
+}
+.plan {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 2rem; text-align: left;
+  transition: transform 0.3s;
+}
+.plan:hover { transform: translateY(-4px); }
+.plan.featured {
+  border-color: rgba(108,99,255,0.5);
+  background: linear-gradient(160deg, rgba(108,99,255,0.08), var(--surface));
+  position: relative;
+}
+.plan-badge {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+  background: var(--gradient); color: #fff;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.3rem 1rem; border-radius: 100px; white-space: nowrap;
+}
+.plan-name { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+.plan-price {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2.5rem;
+  line-height: 1; margin-bottom: 0.25rem;
+}
+.plan-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+.plan-desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.5; }
+.plan-divider { border: none; border-top: 1px solid var(--border); margin-bottom: 1.5rem; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 2rem; }
+.plan-features li { font-size: 0.85rem; display: flex; align-items: center; gap: 0.6rem; }
+.plan-features li::before { content: '✓'; color: var(--accent2); font-weight: 700; flex-shrink: 0; }
+.plan-features li.off { color: var(--muted); }
+.plan-features li.off::before { content: '✕'; color: #444; }
+.plan-btn {
+  display: block; text-align: center; text-decoration: none;
+  padding: 0.8rem; border-radius: 100px; font-weight: 500; font-size: 0.9rem;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.plan-btn:hover { opacity: 0.85; transform: scale(1.02); }
+.plan-btn.grad { background: var(--gradient); color: #fff; }
+.plan-btn.outline { border: 1px solid var(--border); color: var(--white); }
+
+/* TESTIMONIALS */
+.testimonials { background: var(--surface); }
+.test-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+.test-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.75rem;
+}
+.test-stars { color: #ffd43b; font-size: 0.85rem; margin-bottom: 1rem; letter-spacing: 2px; }
+.test-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.25rem; font-style: italic; }
+.test-author { display: flex; align-items: center; gap: 0.75rem; }
+.test-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--gradient); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+}
+.test-author strong { font-size: 0.88rem; display: block; }
+.test-author span { font-size: 0.75rem; color: var(--muted); }
+
+/* CTA FINAL */
+.cta-final {
+  text-align: center; padding: 6rem 5%;
+  background: linear-gradient(160deg, rgba(108,99,255,0.06), transparent);
+  border-top: 1px solid var(--border);
+}
+.cta-final h2 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -0.03em; margin-bottom: 1rem;
+}
+.cta-final p { color: var(--muted); font-size: 1rem; margin-bottom: 2.5rem; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem 5%;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+}
+footer p { font-size: 0.82rem; color: var(--muted); }
+
+/* WIDGET */
+#tucbot-btn {
+  position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--gradient); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 24px rgba(108,99,255,0.5);
+  transition: transform 0.2s;
+}
+#tucbot-btn:hover { transform: scale(1.08); }
+#tucbot-btn svg { width: 26px; height: 26px; fill: #fff; }
+.notif { position: absolute; top: -2px; right: -2px; width: 17px; height: 17px; border-radius: 50%; background: #ff4757; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg); }
+
+#chat-win {
+  position: fixed; bottom: 96px; right: 24px; z-index: 999;
+  width: 340px; background: #0f1120; border: 1px solid rgba(108,99,255,0.25);
+  border-radius: 20px; box-shadow: 0 10px 50px rgba(0,0,0,0.4);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: scale(0.85) translateY(20px); opacity: 0; pointer-events: none;
+  transform-origin: bottom right;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s;
+}
+#chat-win.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+
+.ch { background: var(--gradient); padding: 1rem 1.25rem; display: flex; align-items: center; gap: 0.75rem; }
+.ch-av { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.ch-info strong { color: #fff; font-size: 0.9rem; display: block; }
+.ch-info span { color: rgba(255,255,255,0.7); font-size: 0.72rem; display: flex; align-items: center; gap: 4px; }
+.ch-info span::before { content: ''; width: 6px; height: 6px; background: #4ade80; border-radius: 50%; }
+.ch-close { margin-left: auto; background: rgba(255,255,255,0.15); border: none; color: #fff; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+
+.cm { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 300px; background: #07080f; scroll-behavior: smooth; }
+.cm::-webkit-scrollbar { width: 3px; }
+.cm::-webkit-scrollbar-thumb { background: #222; }
+
+.mb { max-width: 82%; padding: 0.6rem 0.85rem; border-radius: 14px; font-size: 0.83rem; line-height: 1.5; animation: mIn 0.2s ease; }
+@keyframes mIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.mb.bot { background: var(--surface2); color: var(--white); border-bottom-left-radius: 3px; align-self: flex-start; }
+.mb.user { background: var(--gradient); color: #fff; border-bottom-right-radius: 3px; align-self: flex-end; }
+
+.typing { display: flex; gap: 4px; align-items: center; background: var(--surface2); padding: 0.6rem 0.85rem; border-radius: 14px; border-bottom-left-radius: 3px; align-self: flex-start; }
+.typing span { width: 6px; height: 6px; background: #555; border-radius: 50%; animation: td 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes td { 0%,60%,100% { background: #555; } 30% { background: var(--accent2); transform: translateY(-4px); } }
+
+.qr { display: flex; flex-wrap: wrap; gap: 5px; padding: 0.5rem 1rem 0; background: #07080f; }
+.qr-btn { background: transparent; border: 1px solid rgba(108,99,255,0.4); color: #a89eff; padding: 0.3rem 0.75rem; border-radius: 100px; font-size: 0.75rem; cursor: pointer; transition: all 0.18s; font-family: 'DM Sans', sans-serif; }
+.qr-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.ci { display: flex; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid var(--border); background: var(--surface); }
+.ci input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 100px; padding: 0.5rem 1rem; font-size: 0.83rem; font-family: 'DM Sans', sans-serif; color: var(--white); outline: none; transition: border-color 0.2s; }
+.ci input:focus { border-color: rgba(108,99,255,0.5); }
+.ci input::placeholder { color: #444; }
+.ci button { width: 36px; height: 36px; border-radius: 50%; background: var(--gradient); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.2s; }
+.ci button:hover { transform: scale(1.08); }
+.ci button svg { width: 15px; height: 15px; fill: #fff; }
+
+.pw { text-align: center; padding: 0.35rem; font-size: 0.65rem; color: #333; background: var(--surface); }
+.pw a { color: var(--accent); text-decoration: none; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav ul { display: none; }
+  .problem-grid, .leads-inner { grid-template-columns: 1fr; gap: 2rem; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .steps::before { display: none; }
+  .features-grid { grid-template-columns: 1fr 1fr; }
+  .plans { grid-template-columns: 1fr; max-width: 400px; margin-left: auto; margin-right: auto; }
+  .test-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .features-grid { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  #chat-win { width: calc(100vw - 20px); right: 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Tuc<span>Bot</span></div>
+  <ul>
+    <li><a href="#como-funciona">Como funciona</a></li>
+    <li><a href="#recursos">Recursos</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="#planos" class="nav-cta">Começar grátis</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-badge">Atendimento com IA · 24/7</div>
+  <h1>Seu atendimento no <span class="grad">piloto automático.</span></h1>
+  <p>O TucBot automatiza o contato com seus clientes, qualifica leads e responde em segundos — enquanto você foca no que importa.</p>
+  <div class="hero-btns">
+    <a href="#planos" class="btn-grad">Começar gratuitamente</a>
+    <a href="#como-funciona" class="btn-outline">Ver como funciona</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">24/7</div><p>Disponível sempre</p></div>
+    <div class="stat"><div class="num">-60%</div><p>Custo de suporte</p></div>
+    <div class="stat"><div class="num">3x</div><p>Mais conversões</p></div>
+    <div class="stat"><div class="num">&lt;2s</div><p>Tempo de resposta</p></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span>Atendimento 24/7</span><span class="a">✦</span>
+    <span>Qualificação de Leads</span><span class="a">✦</span>
+    <span>Integração WhatsApp</span><span class="a">✦</span>
+    <span>IA Avançada</span><span class="a">✦</span>
+    <span>Redução de Custos</span><span class="a">✦</span>
+    <span>Fácil Implementação</span><span class="a">✦</span>
+    <span>Atendimento 24/7</span><span class="a">✦</span>
+    <span>Qualificação de Leads</span><span class="a">✦</span>
+    <span>Integração WhatsApp</span><span class="a">✦</span>
+    <span>IA Avançada</span><span class="a">✦</span>
+    <span>Redução de Custos</span><span class="a">✦</span>
+    <span>Fácil Implementação</span><span class="a">✦</span>
+  </div>
+</div>
+
+<!-- PROBLEMA -->
+<section class="problem">
+  <div class="problem-grid">
+    <div>
+      <div class="section-tag">O problema</div>
+      <h2 class="section-title">Seu atendimento está te custando clientes.</h2>
+      <p class="section-sub" style="margin-top:1rem;">Empresas perdem dinheiro todos os dias por não conseguir atender clientes na hora certa.</p>
+      <div class="problem-list" style="margin-top:2rem;">
+        <div class="problem-item">
+          <div class="problem-icon">⏰</div>
+          <div><h4>Demora nas respostas</h4><p>Clientes não esperam. Se você demora, eles vão para o concorrente.</p></div>
+        </div>
+        <div class="problem-item">
+          <div class="problem-icon">💸</div>
+          <div><h4>Alto custo com equipe</h4><p>Manter uma equipe de suporte 24/7 é inviável para a maioria das empresas.</p></div>
+        </div>
+        <div class="problem-item">
+          <div class="problem-icon">📉</div>
+          <div><h4>Leads perdidos</h4><p>Sem atendimento imediato, você perde leads quentes que nunca mais voltam.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="solution-box">
+      <h3>TucBot resolve tudo isso.</h3>
+      <div class="solution-list">
+        <div class="sol-item">Responde clientes em menos de 2 segundos</div>
+        <div class="sol-item">Funciona 24 horas por dia, 7 dias por semana</div>
+        <div class="sol-item">Qualifica e separa leads automaticamente</div>
+        <div class="sol-item">Reduz até 60% do custo de suporte</div>
+        <div class="sol-item">Sem necessidade de equipe adicional</div>
+        <div class="sol-item">Integra com WhatsApp, site e Telegram</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="how" id="como-funciona">
+  <div class="section-tag">Como funciona</div>
+  <h2 class="section-title">Simples, rápido e inteligente.</h2>
+  <p class="section-sub">Em menos de 24 horas o TucBot já está atendendo seus clientes.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h4>Cliente entra em contato</h4>
+      <p>Pelo site, WhatsApp ou Telegram — onde você preferir.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h4>IA analisa a mensagem</h4>
+      <p>Interpreta intenção, contexto e histórico da conversa.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h4>Responde ou qualifica</h4>
+      <p>Resolve a dúvida ou classifica o lead como quente, morno ou frio.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h4>Você fecha a venda</h4>
+      <p>Recebe só os leads prontos para comprar. Sem desperdício de tempo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RECURSOS -->
+<section id="recursos">
+  <div class="section-tag">Recursos</div>
+  <h2 class="section-title">Tudo que você precisa.</h2>
+  <div class="features-grid" style="margin-top:2.5rem;">
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h4>IA Real</h4>
+      <p>Não são respostas prontas. O TucBot entende contexto e responde de forma natural e inteligente.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h4>Qualificação de Leads</h4>
+      <p>Classifica automaticamente seus leads em quente, morno e frio para sua equipe focar no que converte.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h4>Resposta Instantânea</h4>
+      <p>Menos de 2 segundos. Seus clientes nunca mais vão esperar por uma resposta básica.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <h4>Fácil Integração</h4>
+      <p>Conecta com WhatsApp, Telegram, seu site e outras plataformas digitais sem complicação.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎨</div>
+      <h4>Totalmente Personalizável</h4>
+      <p>Configure o tom de voz, fluxos de atendimento e respostas específicas para o seu negócio.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h4>Dados e Histórico</h4>
+      <p>Todas as conversas e dados dos leads ficam salvos para análise e follow-up da sua equipe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- LEADS -->
+<section class="leads">
+  <div class="leads-inner">
+    <div>
+      <div class="section-tag">Qualificação inteligente</div>
+      <h2 class="section-title">Foque só nos clientes certos.</h2>
+      <p class="section-sub" style="margin-top:1rem;">O TucBot faz perguntas estratégicas, analisa as respostas e entrega para sua equipe apenas os leads com maior chance de fechar.</p>
+      <div style="margin-top:2rem; display:flex; flex-direction:column; gap:0.75rem;">
+        <div class="sol-item" style="font-size:0.9rem;">Identifica intenção de compra automaticamente</div>
+        <div class="sol-item" style="font-size:0.9rem;">Separa leads por temperatura em tempo real</div>
+        <div class="sol-item" style="font-size:0.9rem;">Aumenta a taxa de conversão da sua equipe</div>
+        <div class="sol-item" style="font-size:0.9rem;">Reduz tempo gasto com leads frios</div>
+      </div>
+    </div>
+    <div class="leads-visual">
+      <p style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.5rem;">Leads de hoje</p>
+      <div class="lead-card">
+        <div class="lead-dot hot"></div>
+        <div class="lead-info"><strong>Maria Silva</strong><span>Perguntou sobre plano Pro</span></div>
+        <span class="lead-tag hot">Quente 🔥</span>
+      </div>
+      <div class="lead-card">
+        <div class="lead-dot warm"></div>
+        <div class="lead-info"><strong>João Mendes</strong><span>Pediu mais informações</span></div>
+        <span class="lead-tag warm">Morno</span>
+      </div>
+      <div class="lead-card">
+        <div class="lead-dot cold"></div>
+        <div class="lead-info"><strong>Ana Costa</strong><span>Só estava pesquisando</span></div>
+        <span class="lead-tag cold">Frio</span>
+      </div>
+      <div style="margin-top:0.5rem; padding:1rem; background:rgba(74,240,196,0.05); border:1px solid rgba(74,240,196,0.15); border-radius:10px; text-align:center;">
+        <p style="font-size:0.78rem; color:var(--accent2);">✓ Sua equipe focou só na Maria — e fechou a venda.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="planos">
+  <div class="section-tag">Planos</div>
+  <h2 class="section-title">Simples e sem surpresas.</h2>
+  <p class="section-sub">Comece grátis. Cancele quando quiser.</p>
+  <div class="plans">
+    <div class="plan">
+      <p class="plan-name">Básico</p>
+      <div class="plan-price">R$49<span>/mês</span></div>
+      <p class="plan-desc">Ideal pra quem está começando a automatizar o atendimento.</p>
+      <hr class="plan-divider"/>
+      <ul class="plan-features">
+        <li>1 canal (site ou WhatsApp)</li>
+        <li>Até 500 conversas/mês</li>
+        <li>Respostas automáticas</li>
+        <li>Histórico de 30 dias</li>
+        <li class="off">Qualificação de leads</li>
+        <li class="off">IA avançada</li>
+      </ul>
+      <a href="#" class="plan-btn outline">Começar grátis</a>
+    </div>
+    <div class="plan featured">
+      <div class="plan-badge">Mais popular</div>
+      <p class="plan-name">Pro</p>
+      <div class="plan-price">R$99<span>/mês</span></div>
+      <p class="plan-desc">Para empresas que querem crescer com IA e converter mais leads.</p>
+      <hr class="plan-divider"/>
+      <ul class="plan-features">
+        <li>3 canais integrados</li>
+        <li>Conversas ilimitadas</li>
+        <li>IA avançada</li>
+        <li>Qualificação de leads</li>
+        <li>Histórico completo</li>
+        <li class="off">Personalização total</li>
+      </ul>
+      <a href="#" class="plan-btn grad">Começar grátis</a>
+    </div>
+    <div class="plan">
+      <p class="plan-name">Enterprise</p>
+      <div class="plan-price" style="font-size:1.8rem;">Sob consulta</div>
+      <p class="plan-desc">Para grandes operações com necessidades específicas e volume alto.</p>
+      <hr class="plan-divider"/>
+      <ul class="plan-features">
+        <li>Canais ilimitados</li>
+        <li>Conversas ilimitadas</li>
+        <li>IA totalmente personalizada</li>
+        <li>Integração com CRM</li>
+        <li>Dashboard de métricas</li>
+        <li>Suporte dedicado</li>
+      </ul>
+      <a href="#" class="plan-btn outline">Falar com equipe</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-tag">Depoimentos</div>
+  <h2 class="section-title">Quem usa, aprova.</h2>
+  <div class="test-grid">
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p>"Reduzi 70% do volume de atendimento manual. Minha equipe agora só fala com quem realmente quer comprar."</p>
+      <div class="test-author">
+        <div class="test-avatar">CL</div>
+        <div><strong>Carlos Lima</strong><span>Dono de e-commerce</span></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p>"Implementamos em 1 dia. Simples demais. O bot já qualificou mais de 300 leads no primeiro mês."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background: linear-gradient(135deg,#4af0c4,#2d9cdb);">PS</div>
+        <div><strong>Patricia Santos</strong><span>Agência Digital</span></div>
+      </div>
+    </div>
+    <div class="test-card">
+      <div class="test-stars">★★★★★</div>
+      <p>"Nossa taxa de conversão subiu 40% depois do TucBot. Os leads que chegam pra equipe já chegam aquecidos."</p>
+      <div class="test-author">
+        <div class="test-avatar" style="background: linear-gradient(135deg,#ff6b6b,#ffa94d);">RF</div>
+        <div><strong>Rafael Ferreira</strong><span>SaaS B2B</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final">
+  <h2>Pronto para automatizar<br/>seu atendimento?</h2>
+  <p>Comece hoje. Sem cartão de crédito. Cancele quando quiser.</p>
+  <a href="#planos" class="btn-grad" style="display:inline-block;">Criar conta grátis →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Tuc<span>Bot</span></div>
+  <p>© 2025 TucBot. Todos os direitos reservados.</p>
+  <p style="color:var(--accent2);">contato@tucbot.com</p>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button id="tucbot-btn" onclick="toggleChat()">
+  <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  <div class="notif" id="nb">1</div>
+</button>
+
+<div id="chat-win">
+  <div class="ch">
+    <div class="ch-av">🤖</div>
+    <div class="ch-info"><strong>TucBot</strong><span>Online agora</span></div>
+    <button class="ch-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="cm" id="cm"></div>
+  <div class="qr" id="qr"></div>
+  <div class="ci">
+    <input type="text" id="ui" placeholder="Digite aqui..." onkeydown="if(event.key==='Enter')send()"/>
+    <button onclick="send()"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </div>
+  <div class="pw">Powered by <a href="#">TucBot</a></div>
+</div>
+
+<script>
+let open=false,busy=false,uname='';
+const R={
+  preco:['Nossos planos são: Básico R$49/mês, Pro R$99/mês e Enterprise sob consulta. Qual se encaixa melhor no seu negócio?'],
+  suporte:['Para suporte técnico: envie um e-mail para suporte@tucbot.com ou continue aqui. Como posso ajudar?'],
+  integracao:['O TucBot integra com WhatsApp (via API), Telegram, sites e plataformas digitais. Quer saber como configurar?'],
+  agradecimento:['Fico feliz em ajudar! 😊 Tem mais alguma dúvida?','Disponha! Qualquer dúvida é só chamar. 👋'],
+  humano:['Entendido! Vou te conectar com nossa equipe. ⏳ Tempo médio: 3 minutos. Pode aguardar?'],
+  default:['Entendi! Pode me dar mais detalhes para eu te ajudar melhor?','Boa pergunta! Me conta um pouco mais sobre sua necessidade.']
+};
+const QO=[
+  {l:'💰 Ver planos',m:'Quero ver os planos'},
+  {l:'🔗 Integrações',m:'Quais integrações tem?'},
+  {l:'🛠️ Suporte',m:'Preciso de suporte'},
+  {l:'👤 Falar com humano',m:'Quero falar com alguém'}
+];
+function t(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function addMsg(txt,who){
+  const c=document.getElementById('cm');
+  const d=document.createElement('div');
+  d.className='mb '+who; d.textContent=txt; c.appendChild(d);
+  c.scrollTop=c.scrollHeight;
+}
+function showTyping(){
+  const c=document.getElementById('cm');
+  const d=document.createElement('div');
+  d.className='typing'; d.id='ty';
+  d.innerHTML='<span></span><span></span><span></span>';
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function rmTyping(){const e=document.getElementById('ty');if(e)e.remove();}
+function showQR(opts){
+  const q=document.getElementById('qr'); q.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='qr-btn';
+    b.textContent=o.l;
+    b.onclick=()=>{document.getElementById('ui').value=o.m;send();q.innerHTML='';};
+    q.appendChild(b);
+  });
+}
+function getResp(txt){
+  const t=txt.toLowerCase();
+  if(t.match(/\b(oi|olá|ola|hello|hi|bom dia|boa tarde)\b/)){
+    if(!uname){
+      setTimeout(()=>{rmTyping();addMsg('Olá! 👋 Bem-vindo ao TucBot! Qual é o seu nome?','bot');busy=false;},900);
+      return null;
+    }
+    return 'Olá de novo, '+uname+'! Como posso ajudar? 😊';
+  }
+  if(!uname&&txt.length<25&&txt.split(' ').length<=3&&!t.match(/\b(plano|preço|suporte|integr)\b/)){
+    uname=txt.charAt(0).toUpperCase()+txt.slice(1);
+    setTimeout(()=>{rmTyping();addMsg('Prazer, '+uname+'! Como posso te ajudar hoje? 😊','bot');showQR(QO);busy=false;},900);
+    return null;
+  }
+  if(t.match(/\b(preço|plano|valor|custo|quanto|assinatura)\b/)) return R.preco[0];
+  if(t.match(/\b(suporte|problema|erro|ajuda técnica)\b/)) return R.suporte[0];
+  if(t.match(/\b(integr|whatsapp|telegram|api)\b/)) return R.integracao[0];
+  if(t.match(/\b(obrigado|valeu|perfeito|ótimo)\b/)) return R.agradecimento[Math.floor(Math.random()*R.agradecimento.length)];
+  if(t.match(/\b(humano|atendente|pessoa)\b/)) return R.humano[0];
+  if(t.match(/\b(o que é|tucbot|sobre|funciona)\b/)) return 'O TucBot é um chatbot com IA que automatiza o atendimento da sua empresa 24/7, qualifica leads e reduz custos de suporte. Quer saber mais sobre algum recurso?';
+  return R.default[Math.floor(Math.random()*R.default.length)];
+}
+function send(){
+  if(busy) return;
+  const inp=document.getElementById('ui');
+  const txt=inp.value.trim(); if(!txt) return;
+  addMsg(txt,'user'); inp.value='';
+  document.getElementById('qr').innerHTML='';
+  busy=true; showTyping();
+  const r=getResp(txt);
+  if(r!==null){
+    setTimeout(()=>{rmTyping();addMsg(r,'bot');busy=false;
+      if(r===R.preco[0]||r===R.integracao[0]){
+        showQR([{l:'✅ Quero assinar',m:'Quero assinar'},{l:'❓ Mais dúvidas',m:'Tenho dúvidas'}]);
+      }
+    },700+Math.random()*600);
+  }
+}
+function toggleChat(){
+  open=!open;
+  const w=document.getElementById('chat-win');
+  const nb=document.getElementById('nb');
+  open?w.classList.add('open'):w.classList.remove('open');
+  if(open){
+    nb.style.display='none';
+    if(!document.getElementById('cm').children.length){
+      setTimeout(()=>{showTyping();setTimeout(()=>{rmTyping();addMsg('Olá! 👋 Sou o TucBot. Qual é o seu nome?','bot');},800);},300);
+    }
+    setTimeout(()=>document.getElementById('ui').focus(),350);
+  }
+}
+</script>
+</body>
+</html>
